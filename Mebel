@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Mebel 3D</title>
+  <style>
+    body { margin: 0; font-family: sans-serif; overflow: hidden; }
+    #panel {
+      position: fixed; top: 10px; left: 10px;
+      background: #fff; padding: 10px; border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,.3);
+      z-index: 10;
+    }
+    input { width: 80px; margin-bottom: 5px; }
+    button { width: 100%; padding: 5px; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h2>Mebel 3D</h2>
+    <div>Kenglik: <input id="w" value="1200"></div>
+    <div>Balandlik: <input id="h" value="2000"></div>
+    <div>Chuqurlik: <input id="d" value="600"></div>
+    <div>Qalinlik: <input id="t" value="18"></div>
+    <button onclick="draw()">Chizish</button>
+  </div>
+
+  <!-- Three.js kutubxonasi -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- 3D shkaf kodi -->
+  <script>
+    let scene = new THREE.Scene();
+    let camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 1, 5000);
+    let renderer = new THREE.WebGLRenderer({antialias:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    camera.position.set(1500,1500,1500);
+    camera.lookAt(0,800,0);
+
+    let light = new THREE.DirectionalLight(0xffffff,1);
+    light.position.set(1,2,3);
+    scene.add(light);
+
+    let material = new THREE.MeshStandardMaterial({color:0xc9a26d});
+    let group;
+
+    function panel(x,y,z){ return new THREE.Mesh(new THREE.BoxGeometry(x,y,z), material); }
+
+    function draw() {
+      if(group) scene.remove(group);
+      group = new THREE.Group();
+
+      let w = +document.getElementById("w").value;
+      let h = +document.getElementById("h").value;
+      let d = +document.getElementById("d").value;
+      let t = +document.getElementById("t").value;
+
+      let left = panel(t,h,d); left.position.set(-w/2+t/2, h/2, 0);
+      let right = panel(t,h,d); right.position.set(w/2-t/2, h/2, 0);
+      let top = panel(w,t,d); top.position.set(0,h-t/2,0);
+      let bottom = panel(w,t,d); bottom.position.set(0,t/2,0);
+      let back = panel(w,h,t); back.position.set(0,h/2,-d/2+t/2);
+
+      group.add(left,right,top,bottom,back);
+      scene.add(group);
+    }
+
+    draw();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if(group) group.rotation.y += 0.003;
+      renderer.render(scene,camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
